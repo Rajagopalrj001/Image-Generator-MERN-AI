@@ -19,8 +19,8 @@ const Button = styled.div`
     padding: 8px 12px;
   }
 
-  ${({ type, theme }) =>
-    type === "secondary"
+  ${({ $type, theme }) =>
+    $type === "secondary"
       ? `
   background: ${theme.secondary};
   `
@@ -28,21 +28,21 @@ const Button = styled.div`
   background: black;
 `}
 
-  ${({ isDisabled }) =>
-    isDisabled &&
+  ${({ $isDisabled }) =>
+    $isDisabled &&
     `
   opacity: 0.4;
   cursor: not-allowed;
 
   `}
-  ${({ isLoading }) =>
-    isLoading &&
+  ${({ $isLoading }) =>
+    $isLoading &&
     `
     opacity: 0.8;
   cursor: not-allowed;
 `}
-${({ flex }) =>
-    flex &&
+${({ $flex }) =>
+    $flex &&
     `
     flex: 1;
 `}
@@ -61,10 +61,10 @@ const button = ({
   return (
     <Button
       onClick={() => !isDisabled && !isLoading && onClick()}
-      isDisabled={isDisabled}
-      type={type}
-      isLoading={isLoading}
-      flex={flex}
+      $isDisabled={isDisabled}
+      $type={type}
+      $isLoading={isLoading}
+      $flex={flex}
     >
       {isLoading && (
         <CircularProgress

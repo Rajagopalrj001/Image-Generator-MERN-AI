@@ -2,32 +2,77 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <link rel="icon" href="%PUBLIC_URL%/logo.png" />
+    <link rel="icon" href="%PUBLIC_URL%/zerokey.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#000000" />
+    <meta name="theme-color" content="#FFFFFF" />
+
+    <title>ZeroKey Studio | Free AI Image Generator &amp; Chat Playground</title>
     <meta
       name="description"
-      content="Web site created using create-react-app"
+      content="ZeroKey Studio is a free, zero-login AI playground. Generate 1:1 images with FLUX.1 and FLUX.2 Img2Img, enhance prompts, chat with open LLMs, and explore the live collage gallery."
     />
-    <link rel="apple-touch-icon" href="%PUBLIC_URL%/logo192.png" />
-    <!--
-      manifest.json provides metadata used when your web app is installed on a
-      user's mobile device or desktop. See https://developers.google.com/web/fundamentals/web-app-manifest/
-    -->
-    <link rel="manifest" href="%PUBLIC_URL%/manifest.json" />
-    <!--
-      Notice the use of %PUBLIC_URL% in the tags above.
-      It will be replaced with the URL of the `public` folder during the build.
-      Only files inside the `public` folder can be referenced from the HTML.
+    <meta
+      name="keywords"
+      content="ZeroKey Studio, free AI image generator, FLUX image generator, image to image remix, free AI chat, no login AI playground, open source AI tools"
+    />
+    <meta name="robots" content="index, follow" />
+    <meta name="author" content="ZeroKey Studio" />
 
-      Unlike "/favicon.ico" or "favicon.ico", "%PUBLIC_URL%/favicon.ico" will
-      work correctly both with client-side routing and a non-root public URL.
-      Learn how to configure a non-root public URL by running `npm run build`.
-    -->
-    <title>PicAura</title>
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="ZeroKey Studio" />
+    <meta
+      property="og:title"
+      content="ZeroKey Studio | Free AI Image Generator &amp; Chat Playground"
+    />
+    <meta
+      property="og:description"
+      content="Free AI tools in one place. Generate artwork with FLUX, remix photos, and chat with open models with no login required."
+    />
+    <meta property="og:image" content="%PUBLIC_URL%/zerokey.png" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="ZeroKey Studio | Free AI Image Generator &amp; Chat Playground"
+    />
+    <meta
+      name="twitter:description"
+      content="Free AI tools in one place. Generate artwork with FLUX, remix photos, and chat with open models with no login required."
+    />
+    <meta name="twitter:image" content="%PUBLIC_URL%/zerokey.png" />
+
+    <link rel="apple-touch-icon" href="%PUBLIC_URL%/zerokey.png" />
+    <link rel="manifest" href="%PUBLIC_URL%/manifest.json" />
+    <link rel="alternate" type="text/plain" title="LLMs Guide" href="%PUBLIC_URL%/llms.txt" />
+
+    <!-- Structured Data (Schema.org WebApplication) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "ZeroKey Studio",
+        "applicationCategory": "MultimediaApplication",
+        "operatingSystem": "Web",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "description": "Free, zero-login AI playground for image generation (FLUX.1, FLUX.2 Img2Img, Leonardo Lucid) and open LLM chat.",
+        "featureList": [
+          "Text-to-Image generation with FLUX.1 Schnell and Leonardo Lucid Origin",
+          "Image-to-Image remixing with FLUX.2 Klein 4B",
+          "One-click AI prompt enhancement",
+          "Live bento collage gallery",
+          "Free AI Chat with open-weights LLMs"
+        ]
+      }
+    </script>
   </head>
   <body>
-    <noscript>You need to enable JavaScript to run this app.</noscript>
+    <noscript>You need to enable JavaScript to run ZeroKey Studio.</noscript>
     <div id="root"></div>
   </body>
 </html>

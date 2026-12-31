@@ -1,48 +1,226 @@
-import styled,{ThemeProvider} from 'styled-components';
-import {darkTheme} from './utils/Theme';
-import Home from './pages/Home';
-import CreatePost from './pages/CreatePost';
-import Navbar from './components/Navbar';
-import {BrowserRouter,Routes,Route} from 'react-router-dom';
+import React, { useState, useEffect } from "react";
+import styled, { ThemeProvider } from "styled-components";
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  useNavigate,
+  useLocation,
+} from "react-router-dom";
+import { lightTheme } from "./utils/Theme";
+import Navbar from "./components/Navbar";
+import OverviewHome from "./pages/OverviewHome";
+import Home from "./pages/Home";
+import ModelsPage from "./pages/ModelsPage";
+import ChatPage from "./pages/ChatPage";
+import SettingsPage from "./pages/SettingsPage";
+import { GetPosts } from "./api";
 
-const Container = styled.div`
+const Shell = styled.div`
+  min-height: 100vh;
   width: 100%;
-  height: 100%;
   display: flex;
-  background: ${({ theme }) => theme.bg};
+  background-color: ${({ theme }) => theme.bg};
+  background-image: url("/hero-bg.jpg");
+  background-size: cover;
+  background-position: right center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
   color: ${({ theme }) => theme.text_primary};
   overflow-x: hidden;
-  overflow-y: hidden;
-  transition: all 0.2s ease;
+
+  @media (max-width: 768px) {
+    flex-direction: column;
+  }
 `;
 
-const Wrapper = styled.div`
-  width: 100%;
-  height: 100%;
+const MainArea = styled.div`
+  flex: 1;
+  min-width: 0;
+  margin-left: 82px;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  flex:3;
+  min-height: 100vh;
+
+  @media (max-width: 768px) {
+    margin-left: 0;
+    padding-bottom: 68px;
+  }
 `;
+
+const TAB_TO_PATH = {
+  home: "/",
+  studio: "/studio",
+  gallery: "/gallery",
+  models: "/models",
+  chat: "/chat",
+  settings: "/settings",
+};
+
+const pathToTab = (pathname) => {
+  if (pathname.startsWith("/studio") || pathname.startsWith("/generate")) {
+    return "studio";
+  }
+  if (pathname.startsWith("/gallery")) return "gallery";
+  if (pathname.startsWith("/models")) return "models";
+  if (pathname.startsWith("/chat")) return "chat";
+  if (pathname.startsWith("/settings")) return "settings";
+  return "home";
+};
+
+function AppContent() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const activeTab = pathToTab(location.pathname);
+
+  const [selectedModel, setSelectedModel] = useState("flux-1-schnell");
+  const [authorName, setAuthorName] = useState(
+    () => localStorage.getItem("zerokey_creator") || "ZeroKey Creator"
+  );
+  const [likedIds, setLikedIds] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem("picaura_likes") || "[]");
+      return Array.isArray(saved) ? saved : [];
+    } catch {
+      return [];
+    }
+  });
+  const [samplePhotos, setSamplePhotos] = useState([]);
+
+  useEffect(() => {
+    GetPosts()
+      .then((res) => {
+        const data = Array.isArray(res?.data?.data) ? res.data.data : [];
+        const urls = data
+          .slice(-3)
+          .reverse()
+          .map((p) =>
+            typeof p.photo === "string" && p.photo.includes("/image/upload/")
+              ? p.photo.replace("/image/upload/", "/image/upload/f_auto,q_auto,w_320/")
+              : p.photo
+          );
+        setSamplePhotos(urls);
+      })
+      .catch(() => {});
+  }, []);
+
+  const handleTabChange = (tabId) => {
+    navigate(TAB_TO_PATH[tabId] || "/");
+  };
+
+  const handleSaveCreator = (val) => {
+    setAuthorName(val);
+    localStorage.setItem("zerokey_creator", val);
+  };
+
+  const handleToggleLike = (id) => {
+    if (!id) return;
+    setLikedIds((prev) => {
+      const next = prev.includes(id)
+        ? prev.filter((item) => item !== id)
+        : [...prev, id];
+      localStorage.setItem("picaura_likes", JSON.stringify(next));
+      return next;
+    });
+  };
+
+  const handleClearLikes = () => {
+    setLikedIds([]);
+    localStorage.removeItem("picaura_likes");
+  };
+
+  return (
+    <Shell>
+      <Navbar activeTab={activeTab} onTabChange={handleTabChange} />
+      <MainArea>
+        <Routes>
+          <Route
+            path="/"
+            element={
+              <OverviewHome
+                onTabChange={handleTabChange}
+                samplePhotos={samplePhotos}
+              />
+            }
+          />
+          <Route
+            path="/studio"
+            element={
+              <Home
+                activeTab="studio"
+                onTabChange={handleTabChange}
+                selectedModel={selectedModel}
+                onSelectModel={setSelectedModel}
+                authorName={authorName}
+                likedIds={likedIds}
+                onToggleLike={handleToggleLike}
+              />
+            }
+          />
+          <Route
+            path="/gallery"
+            element={
+              <Home
+                activeTab="gallery"
+                onTabChange={handleTabChange}
+                selectedModel={selectedModel}
+                onSelectModel={setSelectedModel}
+                authorName={authorName}
+                likedIds={likedIds}
+                onToggleLike={handleToggleLike}
+              />
+            }
+          />
+          <Route
+            path="/models"
+            element={
+              <ModelsPage
+                selectedModel={selectedModel}
+                onSelectModel={setSelectedModel}
+                onTabChange={handleTabChange}
+              />
+            }
+          />
+          <Route path="/chat" element={<ChatPage />} />
+          <Route
+            path="/settings"
+            element={
+              <SettingsPage
+                authorName={authorName}
+                onSaveCreator={handleSaveCreator}
+                selectedModel={selectedModel}
+                onSelectModel={setSelectedModel}
+                likedCount={likedIds.length}
+                onClearLikes={handleClearLikes}
+              />
+            }
+          />
+          <Route
+            path="*"
+            element={
+              <OverviewHome
+                onTabChange={handleTabChange}
+                samplePhotos={samplePhotos}
+              />
+            }
+          />
+        </Routes>
+      </MainArea>
+    </Shell>
+  );
+}
 
 function App() {
   return (
-    <ThemeProvider theme={darkTheme}> 
-      <Container>
-        <Wrapper>
-          <BrowserRouter>
-            <Routes>
-              <Route path="/" element={ 
-                <> 
-                  <Navbar />
-                  <Home /> 
-                </>
-              } />
-              <Route path="/post" element={<CreatePost />} />
-            </Routes>
-          </BrowserRouter>
-        </Wrapper>
-      </Container> 
+    <ThemeProvider theme={lightTheme}>
+      <BrowserRouter
+        future={{
+          v7_startTransition: true,
+          v7_relativeSplatPath: true,
+        }}
+      >
+        <AppContent />
+      </BrowserRouter>
     </ThemeProvider>
   );
 }

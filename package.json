@@ -1,0 +1,21 @@
+{
+  "name": "zerokey-studio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "ZeroKey Studio — Free, zero-login All-in-One AI Playground",
+  "scripts": {
+    "install:all": "npm --prefix server install && npm --prefix client install --legacy-peer-deps",
+    "dev:server": "npm --prefix server start",
+    "dev:client": "npm --prefix client start",
+    "build": "npm --prefix client run build"
+  },
+  "dependencies": {
+    "axios": "^1.7.9",
+    "cloudinary": "^2.5.1",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "mongoose": "^8.9.5"
+  }
+}

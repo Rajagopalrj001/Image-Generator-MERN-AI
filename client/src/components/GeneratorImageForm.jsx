@@ -72,31 +72,47 @@ const GeneratorImageForm = (
   const navigation = useNavigate();
   const [error,setError] = useState("");
 
-  const generateImageFun = async () =>{
+  const generateImageFun = async () => {
     setGenerateImageLoading(true);
-    await GenerateAIImage({prompt: post.prompt}).then((res)=>{
-      const imageBase64 = res.data.photo.trim();
-
-      setPost({...post, photo: imageBase64});
-      setGenerateImageLoading(false);
-
-    }).catch((error)=>{
-      setError(error?.response?.data?.message);
-      console.log(error);
-    })
+    setError("");
+    await GenerateAIImage({ prompt: post.prompt })
+      .then((res) => {
+        const imageBase64 = res.data.photo.trim();
+        setPost({ ...post, photo: imageBase64 });
+      })
+      .catch((error) => {
+        setError(
+          error?.response?.data?.message ||
+            error?.message ||
+            "Failed to generate image"
+        );
+        console.error(error);
+      })
+      .finally(() => {
+        setGenerateImageLoading(false);
+      });
   };
 
 
-  const createPostFun = async () =>{
+  const createPostFun = async () => {
     setCreatePostLoading(true);
-    await CreatePost(post).then((res)=>{
-      setCreatePostLoading(false);
-      navigation("/")
-    }).catch((error)=>{
-      setError(error?.response?.data?.message);
-      console.log(error);
-    })
-  }
+    setError("");
+    await CreatePost(post)
+      .then(() => {
+        navigation("/");
+      })
+      .catch((error) => {
+        setError(
+          error?.response?.data?.message ||
+            error?.message ||
+            "Failed to create post"
+        );
+        console.error(error);
+      })
+      .finally(() => {
+        setCreatePostLoading(false);
+      });
+  };
 
   return (
     <Form>

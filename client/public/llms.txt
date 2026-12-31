@@ -1,0 +1,26 @@
+# ZeroKey Studio
+
+> Free, zero-login all-in-one AI playground. Generate images, remix uploaded photos with FLUX.2 Image-to-Image, chat with open LLMs, and browse a live community collage gallery without creating an account or entering API keys.
+
+## Live Tools
+
+- [Home](/): Tool hub and quick-launch bar for ZeroKey Studio.
+- [Image Studio](/studio): Text-to-image generation (`FLUX.1 Schnell`, `FLUX.2 Klein 4B`, `Leonardo Lucid Origin`), native reference image remixing (`FLUX.2 Img2Img`), and one-click prompt enhancement.
+- [Gallery](/gallery): Live bento collage gallery with search, style filters, likes, shuffle, and full-resolution image downloads.
+- [Models & Tools](/models): Directory of free open-weight AI models and upcoming tools.
+- [AI Chat](/chat): Free conversational assistant powered by `GPT-OSS 120B` with syntax-highlighted code blocks and quick prompts.
+- [Settings & Self-Host Guide](/settings): Local browser preferences and step-by-step instructions to self-host with free Cloudflare Workers AI, Groq, and Cloudinary tiers.
+
+## Supported Free AI Models
+
+- **FLUX.1 Schnell**: Fast 1:1 text-to-image generation.
+- **FLUX.2 Klein 4B**: Native image-to-image remixing and text-to-image generation.
+- **Leonardo Lucid Origin**: Artistic and stylized image generation.
+- **GPT-OSS 120B**: Fast open-weights language model for chat, coding, and summarization.
+- **GPT-OSS 20B**: Lightweight prompt enhancer for Image Studio.
+
+## Architecture & Self-Hosting
+
+- **Stack**: React frontend + Express Node.js backend deployed together on Vercel Serverless Functions.
+- **Authentication**: None required (zero-login, browser-local preferences).
+- **Source Code**: https://github.com/Rajagopalrj001/Image-Generator-MERN-AI
