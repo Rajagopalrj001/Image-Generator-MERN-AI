@@ -105,16 +105,11 @@ const shimmer = keyframes`
 const Page = styled.main`
   width: 100%;
   flex: 1;
-  padding: 32px 36px 64px 36px;
+  padding: clamp(16px, 3vw, 32px) clamp(12px, 3.2vw, 36px) clamp(36px, 5vw, 64px);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 20px;
-
-  @media (max-width: 768px) {
-    padding: 18px 16px 40px 16px;
-    gap: 16px;
-  }
+  gap: clamp(16px, 2.5vw, 22px);
 `;
 
 const OpenStudioPill = styled.div`
@@ -190,7 +185,9 @@ const PromptInput = styled.input`
   }
 
   @media (max-width: 768px) {
-    background: #f1f5f9;
+    flex: 1 1 100%;
+    order: -1;
+    background: #f8fafc;
     border: 1px solid #e2e8f0;
     border-radius: 10px;
     padding: 0 12px;
@@ -224,6 +221,11 @@ const InlinePill = styled.div`
   span {
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+
+  @media (max-width: 768px) {
+    max-width: 100%;
+    flex: 1 1 100%;
   }
 `;
 
@@ -297,7 +299,8 @@ const PrimaryCTA = styled.button`
   }
 
   @media (max-width: 768px) {
-    height: 42px;
+    height: 38px;
+    flex: 1;
     background: ${({ theme }) => theme.accentGradient};
     color: #ffffff;
     box-shadow: 0 8px 18px rgba(249, 115, 22, 0.28);
@@ -391,6 +394,11 @@ const HeroFrame = styled.div`
   border-radius: 20px;
   padding: 12px;
   box-shadow: 0 14px 36px rgba(15, 23, 42, 0.07);
+
+  @media (max-width: 640px) {
+    padding: 8px;
+    border-radius: 16px;
+  }
 `;
 
 const HeroMedia = styled.div`
@@ -595,8 +603,24 @@ const SectionWrap = styled.section`
 const GalleryToolbar = styled.div`
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
+
+  @media (max-width: 768px) {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+
+    & > * {
+      flex-shrink: 0;
+    }
+  }
 `;
 
 const SearchBox = styled.div`
@@ -646,7 +670,7 @@ const CollageGrid = styled.div`
 
   @media (max-width: 720px) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-auto-rows: 168px;
+    grid-auto-rows: clamp(138px, 36vw, 175px);
     gap: 10px;
   }
 `;
@@ -698,7 +722,7 @@ const LightboxCard = styled.div`
 
   @media (max-width: 720px) {
     grid-template-columns: 1fr;
-    max-height: 90vh;
+    max-height: 88dvh;
     overflow-y: auto;
   }
 `;
@@ -1500,7 +1524,7 @@ const Home = ({
                 <BadgeTag>{posts.length} items</BadgeTag>
               </div>
             </GalleryTitleBlock>
-            <SearchBox style={{ maxWidth: 360 }}>
+            <SearchBox style={{ width: "100%", maxWidth: 360 }}>
               <SearchRounded style={{ fontSize: 19 }} />
               <input
                 type="text"

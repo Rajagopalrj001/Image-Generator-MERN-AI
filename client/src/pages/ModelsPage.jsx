@@ -76,15 +76,10 @@ const Page = styled.main`
   width: 100%;
   max-width: 1180px;
   margin: 0 auto;
-  padding: 32px 36px 64px 36px;
+  padding: clamp(16px, 3vw, 32px) clamp(12px, 3.2vw, 36px) clamp(36px, 5vw, 64px);
   display: flex;
   flex-direction: column;
-  gap: 22px;
-
-  @media (max-width: 768px) {
-    padding: 18px 16px 40px 16px;
-    gap: 16px;
-  }
+  gap: clamp(16px, 2.5vw, 22px);
 `;
 
 const HeaderRow = styled.div`
@@ -161,6 +156,10 @@ const ShortcutKey = styled.kbd`
   font-family: inherit;
   font-size: 11px;
   font-weight: 600;
+
+  @media (max-width: 768px) {
+    display: none;
+  }
 `;
 
 const FilterBar = styled.div`
@@ -180,7 +179,17 @@ const SegmentedGroup = styled.div`
   background: #ffffff;
   border: 1px solid #e2e8f0;
   box-shadow: 0 4px 12px rgba(15, 23, 42, 0.03);
-  flex-wrap: wrap;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  & > * {
+    flex-shrink: 0;
+  }
 `;
 
 const FilterBtn = styled.button`

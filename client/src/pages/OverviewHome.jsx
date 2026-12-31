@@ -13,21 +13,14 @@ const Wrap = styled.main`
   width: 100%;
   max-width: 1180px;
   margin: 0 auto;
-  padding: 52px 36px 64px 36px;
+  padding: clamp(24px, 4.5vw, 52px) clamp(14px, 3.2vw, 36px) clamp(36px, 5vw, 64px);
   display: flex;
   flex-direction: column;
-  gap: 52px;
+  gap: clamp(28px, 4.5vw, 52px);
   flex: 1;
   justify-content: center;
 
-  @media (max-width: 960px) {
-    padding: 32px 20px 48px 20px;
-    gap: 36px;
-  }
-
   @media (max-width: 768px) {
-    padding: 24px 16px 40px 16px;
-    gap: 28px;
     justify-content: flex-start;
   }
 `;
@@ -118,6 +111,14 @@ const LaunchBar = styled.form`
       color: #64748b;
     }
   }
+  @media (max-width: 480px) {
+    padding: 5px 5px 5px 14px;
+    gap: 6px;
+
+    input {
+      font-size: 13px;
+    }
+  }
 `;
 
 const LaunchBtn = styled.button`
@@ -141,6 +142,12 @@ const LaunchBtn = styled.button`
   &:hover {
     filter: brightness(1.06);
     transform: translateY(-1px);
+  }
+
+  @media (max-width: 480px) {
+    height: 38px;
+    padding: 0 15px;
+    font-size: 13px;
   }
 `;
 
@@ -176,7 +183,7 @@ const LiveCard = styled.article`
   background: #ffffff;
   border: 1px solid #f1f5f9;
   border-radius: 20px;
-  padding: 22px 24px;
+  padding: clamp(16px, 2.5vw, 24px);
   box-shadow: 0 12px 32px rgba(15, 23, 42, 0.05);
   display: flex;
   flex-direction: column;
@@ -256,6 +263,13 @@ const ThumbStrip = styled.div`
   align-items: center;
   gap: 8px;
   flex-shrink: 0;
+
+  @media (max-width: 600px) {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
 `;
 
 const Thumb = styled.div`
@@ -273,9 +287,10 @@ const Thumb = styled.div`
     display: block;
   }
 
-  @media (max-width: 480px) {
-    width: 64px;
-    height: 64px;
+  @media (max-width: 600px) {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 1;
   }
 `;
 

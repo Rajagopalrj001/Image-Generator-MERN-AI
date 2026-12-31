@@ -140,9 +140,11 @@ const RailItem = styled.button`
   justify-content: center;
   gap: 4px;
   font-family: inherit;
-  font-size: 10.5px;
+  font-size: clamp(10px, 2.6vw, 11px);
   font-weight: ${({ $active }) => ($active ? 600 : 500)};
   cursor: pointer;
+  min-width: 0;
+  padding: 0 2px;
   transition: color 0.2s ease;
   text-align: center;
   line-height: 1.15;
@@ -209,7 +211,8 @@ const MobileBottomBar = styled.nav`
     right: 0;
     bottom: 0;
     z-index: 120;
-    height: 64px;
+    height: calc(62px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: env(safe-area-inset-bottom, 0px);
     background: rgba(255, 255, 255, 0.96);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
@@ -265,9 +268,11 @@ const MobileTab = styled.button`
   justify-content: center;
   gap: 3px;
   font-family: inherit;
-  font-size: 10.5px;
+  font-size: clamp(10px, 2.6vw, 11px);
   font-weight: ${({ $active }) => ($active ? 600 : 500)};
   cursor: pointer;
+  min-width: 0;
+  padding: 0 2px;
   transition: color 0.2s ease;
 `;
 

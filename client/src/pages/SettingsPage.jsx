@@ -16,14 +16,10 @@ const Page = styled.main`
   width: 100%;
   max-width: 1180px;
   margin: 0 auto;
-  padding: 32px 36px 64px 36px;
+  padding: clamp(16px, 3vw, 32px) clamp(12px, 3.2vw, 36px) clamp(36px, 5vw, 64px);
   display: flex;
   flex-direction: column;
-  gap: 24px;
-
-  @media (max-width: 768px) {
-    padding: 18px 16px 40px 16px;
-  }
+  gap: clamp(16px, 2.5vw, 24px);
 `;
 
 const Header = styled.div`
@@ -89,7 +85,7 @@ const Card = styled.section`
   background: #ffffff;
   border: 1px solid #e2e8f0;
   border-radius: 20px;
-  padding: 24px;
+  padding: clamp(16px, 2.5vw, 24px);
   box-shadow: 0 10px 28px rgba(15, 23, 42, 0.04);
   display: flex;
   flex-direction: column;
@@ -208,6 +204,12 @@ const CodeLine = styled.div`
 
   code {
     white-space: pre;
+    overflow-x: auto;
+  }
+
+  @media (max-width: 480px) {
+    flex-direction: column;
+    align-items: stretch;
   }
 `;
 

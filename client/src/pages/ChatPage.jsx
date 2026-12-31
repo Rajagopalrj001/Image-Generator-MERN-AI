@@ -21,10 +21,10 @@ const Wrap = styled.div`
   flex: 1;
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
+  min-height: 100dvh;
 
   @media (max-width: 768px) {
-    min-height: calc(100vh - 122px);
+    min-height: calc(100dvh - 122px);
   }
 `;
 
@@ -101,10 +101,10 @@ const Stream = styled.div`
   width: 100%;
   max-width: 820px;
   margin: 0 auto;
-  padding: 28px 20px 24px 20px;
+  padding: clamp(16px, 3vw, 28px) clamp(12px, 3vw, 20px) 20px;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
 `;
 
 const EmptyHero = styled.div`
@@ -137,11 +137,18 @@ const UserBubble = styled.div`
   background: #eef2f7;
   border: 1px solid #e2e8f0;
   border-radius: 16px 16px 4px 16px;
-  padding: 13px 16px;
+  padding: 12px 15px;
   color: #0f172a;
   font-size: 14px;
   line-height: 1.55;
   white-space: pre-wrap;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+
+  @media (max-width: 640px) {
+    max-width: 88%;
+    font-size: 13.5px;
+  }
 `;
 
 const AssistantCard = styled.div`
@@ -149,11 +156,12 @@ const AssistantCard = styled.div`
   background: #ffffff;
   border: 1px solid #e2e8f0;
   border-radius: 18px;
-  padding: 18px 20px;
+  padding: clamp(14px, 2.5vw, 20px);
   box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
   display: flex;
   flex-direction: column;
   gap: 12px;
+  min-width: 0;
 `;
 
 const AssistantHeader = styled.div`
@@ -272,7 +280,7 @@ const BottomDock = styled.div`
   width: 100%;
   max-width: 820px;
   margin: 0 auto;
-  padding: 0 20px 24px 20px;
+  padding: 0 clamp(12px, 3vw, 20px) 20px;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -284,6 +292,23 @@ const PromptChips = styled.div`
   justify-content: center;
   flex-wrap: wrap;
   gap: 8px;
+
+  @media (max-width: 640px) {
+    justify-content: flex-start;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+
+    & > * {
+      flex-shrink: 0;
+    }
+  }
 `;
 
 const Chip = styled.button`

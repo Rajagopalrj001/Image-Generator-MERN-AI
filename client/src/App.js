@@ -17,7 +17,7 @@ import SettingsPage from "./pages/SettingsPage";
 import { GetPosts } from "./api";
 
 const Shell = styled.div`
-  min-height: 100vh;
+  min-height: 100dvh;
   width: 100%;
   display: flex;
   background-color: ${({ theme }) => theme.bg};
@@ -31,6 +31,8 @@ const Shell = styled.div`
 
   @media (max-width: 768px) {
     flex-direction: column;
+    background-attachment: scroll;
+    background-position: center top;
   }
 `;
 
@@ -40,11 +42,12 @@ const MainArea = styled.div`
   margin-left: 82px;
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
+  min-height: 100dvh;
 
   @media (max-width: 768px) {
     margin-left: 0;
-    padding-bottom: 68px;
+    min-height: calc(100dvh - 58px);
+    padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px));
   }
 `;
 
