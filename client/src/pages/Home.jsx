@@ -555,13 +555,32 @@ const SideColumn = styled.div`
 
 const ErrorBanner = styled.div`
   width: 100%;
-  max-width: 1120px;
+  max-width: 1180px;
   padding: 11px 16px;
   border-radius: 12px;
   background: #fef2f2;
   border: 1px solid #fecaca;
   color: #b91c1c;
   font-size: 13px;
+`;
+
+const FallbackBanner = styled.div`
+  width: 100%;
+  max-width: 1180px;
+  padding: 11px 16px;
+  border-radius: 12px;
+  background: #fff7ed;
+  border: 1px solid #fed7aa;
+  color: #9a3412;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  strong {
+    color: #c2410c;
+  }
 `;
 
 /* Gallery, Models, Settings views */
@@ -922,6 +941,7 @@ const Home = ({
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [fallbackNotice, setFallbackNotice] = useState("");
   const [search, setSearch] = useState("");
   const [onlyLiked, setOnlyLiked] = useState(false);
   const [shuffleSeed, setShuffleSeed] = useState(0);
@@ -1056,6 +1076,7 @@ const Home = ({
 
     setGenerating(true);
     setError("");
+    setFallbackNotice("");
     setShowStylesDrawer(false);
 
     try {
@@ -1068,14 +1089,24 @@ const Home = ({
       if (!imageBase64) {
         throw new Error("No image returned from AI model");
       }
+      const usedFallback = Boolean(res?.data?.isFallback);
+      if (usedFallback) {
+        setFallbackNotice(
+          res?.data?.fallbackReason ||
+            "Generated using free Pollinations FLUX fallback."
+        );
+      }
       setGeneratedItem({
         _id: `gen-${Date.now()}`,
         photo: imageBase64,
         prompt: basePrompt,
         name: authorName.trim() || "ZeroKey Creator",
-        modelLabel: referenceImage
+        modelLabel: usedFallback
+          ? "Pollinations FLUX (Fallback)"
+          : referenceImage
           ? "FLUX.2 Img2Img"
           : modelMeta?.shortLabel || "FLUX.1",
+        isFallback: usedFallback,
         isDraft: true,
       });
       setActiveHeroPost(null);
@@ -1134,6 +1165,14 @@ const Home = ({
 
       <Page>
         {error && <ErrorBanner role="alert">{error}</ErrorBanner>}
+        {fallbackNotice && activeTab === "studio" && (
+          <FallbackBanner role="status">
+            <span>
+              <strong>Fallback Active: </strong>
+              {fallbackNotice}
+            </span>
+          </FallbackBanner>
+        )}
 
         {activeTab === "studio" && (
         <StudioContainer>
@@ -1377,9 +1416,15 @@ const Home = ({
               {currentHero && !generating && (
                 <HeroFooter>
                   <div>
-                    <strong>Preview</strong>
+                    <strong>
+                      {currentHero.isFallback
+                        ? "Preview (Fallback Model)"
+                        : "Preview"}
+                    </strong>
                     <span>
-                      1024 x 1024 {activeStyleObj ? `${activeStyleObj.label}` : "Custom"}
+                      {currentHero.isFallback
+                        ? "768 x 768 Pollinations FLUX Fallback"
+                        : `1024 x 1024 ${activeStyleObj ? activeStyleObj.label : "Custom"}`}
                     </span>
                   </div>
                   {(prompt.trim() || referenceImage) && (

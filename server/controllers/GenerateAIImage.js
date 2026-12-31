@@ -11,7 +11,7 @@ const MODEL_MAP = {
 };
 
 const MAX_PROMPT_LENGTH = 1000;
-const MAX_IMAGE_DATA_URI_LENGTH = 3_600_000; // ~2.7 MB binary, safely under Vercel's 4.5 MB limit
+const MAX_IMAGE_DATA_URI_LENGTH = 3_600_000;
 
 const sanitizeText = (value, maxLen) => {
   if (typeof value !== "string") return "";
@@ -24,12 +24,16 @@ const sanitizeText = (value, maxLen) => {
 };
 
 const dataUriToBlob = (dataUri) => {
-  if (typeof dataUri !== "string" || dataUri.length > MAX_IMAGE_DATA_URI_LENGTH) {
+  if (
+    typeof dataUri !== "string" ||
+    dataUri.length > MAX_IMAGE_DATA_URI_LENGTH
+  ) {
     throw new Error("Reference image exceeds the 2.7 MB size limit");
   }
-  const match = /^data:(image\/(?:png|jpeg|jpg|webp));base64,([A-Za-z0-9+/=]+)$/.exec(
-    dataUri
-  );
+  const match =
+    /^data:(image\/(?:png|jpeg|jpg|webp));base64,([A-Za-z0-9+/=]+)$/.exec(
+      dataUri
+    );
   if (!match) {
     throw new Error("Reference image must be a valid PNG, JPEG, or WebP image");
   }
@@ -38,33 +42,52 @@ const dataUriToBlob = (dataUri) => {
   return new Blob([buffer], { type: mimeType });
 };
 
+const generateWithPollinationsFallback = async (prompt) => {
+  const seed = Math.floor(Math.random() * 1_000_000);
+  const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(
+    prompt
+  )}?width=768&height=768&nologo=true&model=flux&seed=${seed}`;
+
+  const res = await fetch(url, { signal: AbortSignal.timeout(35000) });
+  if (!res.ok) {
+    throw new Error(`Fallback generator returned HTTP ${res.status}`);
+  }
+  const contentType = res.headers.get("content-type") || "image/jpeg";
+  if (!contentType.startsWith("image/")) {
+    throw new Error("Fallback generator did not return an image");
+  }
+  const buffer = Buffer.from(await res.arrayBuffer());
+  return `data:${contentType.split(";")[0]};base64,${buffer.toString("base64")}`;
+};
+
 export const generateImage = async (req, res, next) => {
+  const { prompt = "", model = "flux-1-schnell", referenceImage } =
+    req.body || {};
+  const cleanPrompt = sanitizeText(prompt, MAX_PROMPT_LENGTH);
+
+  if (!cleanPrompt && !referenceImage) {
+    return next(
+      createError(400, "Provide a prompt or upload a reference image")
+    );
+  }
+
+  const effectivePrompt =
+    cleanPrompt ||
+    "Create a high-quality, detailed similar variation of this image";
+
+  const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
+  const apiKey = process.env.CLOUDFLARE_API_KEY;
+
   try {
-    const { prompt = "", model = "flux-1-schnell", referenceImage } = req.body || {};
-    const cleanPrompt = sanitizeText(prompt, MAX_PROMPT_LENGTH);
-
-    if (!cleanPrompt && !referenceImage) {
-      return next(
-        createError(400, "Provide a prompt or upload a reference image")
-      );
-    }
-
-    const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
-    const apiKey = process.env.CLOUDFLARE_API_KEY;
-
-    // Native FLUX.2 Image-to-Image (or FLUX.2 Klein text-to-image) via multipart FormData
+    // Native FLUX.2 Image-to-Image (768x768 saves ~45% Cloudflare Neurons)
     if (referenceImage || model === "flux-2-klein") {
       const cfModel = MODEL_MAP["flux-2-klein"];
       const url = `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/${cfModel}`;
 
       const formData = new FormData();
-      formData.append(
-        "prompt",
-        cleanPrompt ||
-          "Create a high-quality, detailed similar variation of this image"
-      );
-      formData.append("width", "1024");
-      formData.append("height", "1024");
+      formData.append("prompt", effectivePrompt);
+      formData.append("width", "768");
+      formData.append("height", "768");
 
       if (referenceImage) {
         const blob = dataUriToBlob(referenceImage);
@@ -85,15 +108,12 @@ export const generateImage = async (req, res, next) => {
         return res.status(200).json({
           photo: `data:image/jpeg;base64,${generatedImage}`,
           modelUsed: "flux-2-klein",
+          isFallback: false,
         });
       }
 
-      console.error("Cloudflare FLUX.2 Error:", data);
-      return next(
-        createError(
-          cfRes.status || 500,
-          data?.errors?.[0]?.message || "Failed to generate image with FLUX.2"
-        )
+      throw new Error(
+        data?.errors?.[0]?.message || `Cloudflare FLUX.2 error (${cfRes.status})`
       );
     }
 
@@ -104,7 +124,7 @@ export const generateImage = async (req, res, next) => {
 
     const response = await axios.post(
       CLOUDFLARE_API_URL,
-      { prompt: cleanPrompt },
+      { prompt: effectivePrompt },
       {
         headers: {
           Authorization: `Bearer ${apiKey}`,
@@ -118,26 +138,40 @@ export const generateImage = async (req, res, next) => {
       return res.status(200).json({
         photo: `data:image/jpeg;base64,${generatedImage}`,
         modelUsed: modelKey,
+        isFallback: false,
       });
     }
 
-    console.error("Cloudflare API Error Response:", response.data);
-    return next(
-      createError(500, "Failed to generate image using Cloudflare API")
-    );
-  } catch (error) {
-    console.error(
-      "Error during image generation:",
-      error.message || error.response?.data
-    );
-    next(
-      createError(
-        500,
-        error.response?.data?.errors?.[0]?.message ||
-          error.message ||
-          "Failed to generate image"
-      )
-    );
+    throw new Error("Cloudflare API returned no image");
+  } catch (cfError) {
+    const cfMsg =
+      cfError.response?.data?.errors?.[0]?.message ||
+      cfError.message ||
+      "Cloudflare primary model unavailable";
+    console.warn("Cloudflare failed, switching to Pollinations fallback:", cfMsg);
+
+    try {
+      const fallbackPhoto = await generateWithPollinationsFallback(
+        effectivePrompt
+      );
+      const isQuota = /neuron|quota|limit|429/i.test(cfMsg);
+      return res.status(200).json({
+        photo: fallbackPhoto,
+        modelUsed: "pollinations-flux",
+        isFallback: true,
+        fallbackReason: isQuota
+          ? "Primary Cloudflare daily free quota reached. Generated via free Pollinations FLUX fallback."
+          : "Primary Cloudflare model temporarily unavailable. Generated via free Pollinations FLUX fallback.",
+      });
+    } catch (fallbackErr) {
+      console.error("Fallback generation also failed:", fallbackErr.message);
+      return next(
+        createError(
+          500,
+          `${cfMsg} (Fallback also failed: ${fallbackErr.message})`
+        )
+      );
+    }
   }
 };
 
